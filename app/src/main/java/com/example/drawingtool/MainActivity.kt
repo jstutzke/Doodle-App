@@ -32,6 +32,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.border
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -53,11 +60,14 @@ data class Line(
 
 @Composable
 fun CreateCanvas(modifier: Modifier = Modifier,
-                 brushSize: Float = 10f) {
+                 brushSize: Float = 10f,
+                 brushColor: Color = Color.Black) {
     val lines = remember {
         mutableStateListOf<Line>() // UI is automatically updated
     }
     val currentBrushSize by rememberUpdatedState(brushSize)
+
+    val currentBrushColor by rememberUpdatedState(brushColor)
 
     Canvas(modifier = modifier
         .background(Color.White)
@@ -68,8 +78,9 @@ fun CreateCanvas(modifier: Modifier = Modifier,
                 val line = Line(
                     start = change.position - dragAmount,
                     end = change.position,
-                    strokeWidth = currentBrushSize
-                ) // creates the line with change
+                    strokeWidth = currentBrushSize,
+                    color = currentBrushColor
+                ) // creates the line with selected changes
 
                 lines.add(line) // saves the line
             }
@@ -91,6 +102,18 @@ fun DrawingApp() {
     var brushSize by remember {mutableStateOf(10f)}
     // brush size updates based on input
 
+    var brushColor by remember {mutableStateOf(Color.Black)}
+    // brush color updates based on input
+
+    var colors = listOf(
+        Color.Black,
+        Color.Red,
+        Color.Cyan,
+        Color.Green,
+        Color.Magenta
+    ) // list of potential colors
+
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -98,6 +121,7 @@ fun DrawingApp() {
     ) {
         CreateCanvas(
             brushSize = brushSize,
+            brushColor = brushColor,
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()
@@ -113,13 +137,41 @@ fun DrawingApp() {
             Text(
                 text = "Brush Size: ${brushSize.toInt()}",
                 color = Color.Black
-            ) // label for the area
+            ) // brush size label
 
             Slider(
                 value = brushSize,
                 onValueChange = { brushSize = it },
                 valueRange = 1f..50f
             ) // slider to change brush size
+
+            Text(
+                text = "Brush Color",
+                color = Color.Black
+            ) // brush color label
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 8.dp),
+                horizontalArrangement = Arrangement.SpaceEvenly
+            ) { // colors listed in a row
+                colors.forEach { color ->
+                    Box(
+                        modifier = Modifier
+                            .size(36.dp)
+                            .background(color, CircleShape)
+                            .border(
+                                width = if (brushColor == color) 3.dp else 1.dp,
+                                color = if (brushColor == color) brushColor else Color.Black,
+                                shape = CircleShape
+                            )
+                            .clickable {
+                                brushColor = color
+                            }
+                    )
+                } // each color gets a button
+            } // the above lists out the available brush colors
         }
     }
 }
