@@ -26,8 +26,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.material3.Slider
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.unit.dp
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.rememberUpdatedState
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -48,10 +52,13 @@ data class Line(
 )
 
 @Composable
-fun CreateCanvas(modifier: Modifier = Modifier) {
+fun CreateCanvas(modifier: Modifier = Modifier,
+                 brushSize: Float = 10f) {
     val lines = remember {
         mutableStateListOf<Line>() // UI is automatically updated
     }
+    val currentBrushSize by rememberUpdatedState(brushSize)
+
     Canvas(modifier = modifier
         .background(Color.White)
         .pointerInput(Unit) {
@@ -60,7 +67,8 @@ fun CreateCanvas(modifier: Modifier = Modifier) {
 
                 val line = Line(
                     start = change.position - dragAmount,
-                    end = change.position
+                    end = change.position,
+                    strokeWidth = currentBrushSize
                 ) // creates the line with change
 
                 lines.add(line) // saves the line
@@ -73,32 +81,45 @@ fun CreateCanvas(modifier: Modifier = Modifier) {
             end = line.end,
             strokeWidth = line.strokeWidth,
             cap = StrokeCap.Round
-        ) }
+        ) } // line is physically drawn
     }
 }
 
 @Preview
 @Composable
 fun DrawingApp() {
+    var brushSize by remember {mutableStateOf(10f)}
+    // brush size updates based on input
+
     Column(
         modifier = Modifier
             .fillMaxSize()
             .safeDrawingPadding()
     ) {
         CreateCanvas(
+            brushSize = brushSize,
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()
                 .background(Color.White)
-        )
+        ) // canvas setup
 
-        Text(
-            text = "Tool Panel",
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(60.dp)
                 .background(Color.LightGray)
-                .padding(10.dp)
-        )
+                .padding(16.dp)
+        ) {
+            Text(
+                text = "Brush Size: ${brushSize.toInt()}",
+                color = Color.Black
+            ) // label for the area
+
+            Slider(
+                value = brushSize,
+                onValueChange = { brushSize = it },
+                valueRange = 1f..50f
+            ) // slider to change brush size
+        }
     }
 }
