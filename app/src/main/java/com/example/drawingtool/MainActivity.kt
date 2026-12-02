@@ -22,13 +22,21 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.unit.dp
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            CreateCanvas() // creating the canvas
+            DrawingToolTheme() {
+                DrawingApp()
+                }
             }
         }
     }
@@ -40,13 +48,12 @@ data class Line(
 )
 
 @Composable
-fun CreateCanvas() {
+fun CreateCanvas(modifier: Modifier = Modifier) {
     val lines = remember {
         mutableStateListOf<Line>() // UI is automatically updated
     }
-    Canvas(modifier = Modifier
-        .fillMaxSize()
-        .background(color = Color.White)
+    Canvas(modifier = modifier
+        .background(Color.White)
         .pointerInput(Unit) {
             detectDragGestures { change, dragAmount ->
                 change.consume()
@@ -67,5 +74,31 @@ fun CreateCanvas() {
             strokeWidth = line.strokeWidth,
             cap = StrokeCap.Round
         ) }
+    }
+}
+
+@Preview
+@Composable
+fun DrawingApp() {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .safeDrawingPadding()
+    ) {
+        CreateCanvas(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .background(Color.White)
+        )
+
+        Text(
+            text = "Tool Panel",
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(60.dp)
+                .background(Color.LightGray)
+                .padding(10.dp)
+        )
     }
 }
