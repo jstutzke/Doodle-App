@@ -15,4 +15,4 @@ https://developer.android.com/develop/ui/compose/touch-input/pointer-input/under
 https://developer.android.com/develop/ui/compose/state
 https://developer.android.com/develop/ui/compose/components/slider
 https://developer.android.com/reference/kotlin/androidx/compose/material3/ButtonDefaults
-https://developer.android.com/develop/ui/compose/graphics/draw/modifiers?
+https://developer.android.com/develop/ui/compose/graphics/draw/modifiers
