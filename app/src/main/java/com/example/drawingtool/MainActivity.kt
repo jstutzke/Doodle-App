@@ -7,13 +7,11 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.drawingtool.ui.theme.DrawingToolTheme
 import androidx.compose.foundation.background
@@ -24,7 +22,6 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.Slider
 import androidx.compose.runtime.mutableStateOf
@@ -39,6 +36,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.border
+import androidx.compose.material3.Button
+import androidx.compose.ui.Alignment
+import androidx.compose.material3.ButtonDefaults
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -59,12 +59,11 @@ data class Line(
 )
 
 @Composable
-fun CreateCanvas(modifier: Modifier = Modifier,
+fun CreateCanvas(lines: MutableList<Line>,
+                 modifier: Modifier = Modifier,
                  brushSize: Float = 10f,
                  brushColor: Color = Color.Black) {
-    val lines = remember {
-        mutableStateListOf<Line>() // UI is automatically updated
-    }
+
     val currentBrushSize by rememberUpdatedState(brushSize)
 
     val currentBrushColor by rememberUpdatedState(brushColor)
@@ -104,6 +103,9 @@ fun DrawingApp() {
 
     var brushColor by remember {mutableStateOf(Color.Black)}
     // brush color updates based on input
+    val lines = remember {
+        mutableStateListOf<Line>() // UI is automatically updated
+    }
 
     var colors = listOf(
         Color.Black,
@@ -120,6 +122,7 @@ fun DrawingApp() {
             .safeDrawingPadding()
     ) {
         CreateCanvas(
+            lines = lines,
             brushSize = brushSize,
             brushColor = brushColor,
             modifier = Modifier
@@ -131,23 +134,42 @@ fun DrawingApp() {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(Color.LightGray)
+                .background(Color(141,85,36))
                 .padding(16.dp)
-        ) {
+        ) { // background of the tool panel
             Text(
                 text = "Brush Size: ${brushSize.toInt()}",
-                color = Color.Black
+                color = Color.White
             ) // brush size label
 
-            Slider(
-                value = brushSize,
-                onValueChange = { brushSize = it },
-                valueRange = 1f..50f
-            ) // slider to change brush size
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+
+                Slider(
+                    value = brushSize,
+                    onValueChange = { brushSize = it },
+                    valueRange = 1f..50f,
+                    modifier = Modifier.weight(1f)
+                ) // slider to change brush size
+
+                Button(
+                    onClick = {
+                        lines.clear()
+                    },
+                    modifier = Modifier.padding(start = 12.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color.LightGray,
+                        contentColor = Color.Black
+                )) {
+                    Text("Clear")
+                } // clear button to reset the canvas
+            }
 
             Text(
                 text = "Brush Color",
-                color = Color.Black
+                color = Color.White
             ) // brush color label
 
             Row(
